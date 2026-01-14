@@ -1,0 +1,27 @@
+
+-- 重新创建用户表（修复自增列+主键约束）
+CREATE TABLE sys_user (
+    id INT AUTO_INCREMENT COMMENT '用户ID（主键）',  -- 唯一自增列
+    username VARCHAR(50) NOT NULL COMMENT '登录账号（唯一）',
+    password VARCHAR(100) NOT NULL COMMENT '登录密码（实际项目需加密存储）',
+    real_name VARCHAR(50) NOT NULL COMMENT '用户真实姓名',
+    role INT(20) NOT NULL COMMENT '用户角色：0-普通用户，1-快递员',
+    phone VARCHAR(20) DEFAULT '' COMMENT '联系电话',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    is_deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：0-未删除，1-已删除',
+    -- 核心：将自增列id设为主键（满足MySQL规则）
+    PRIMARY KEY (id),
+    -- 账号唯一约束（避免重复注册）
+    UNIQUE KEY uk_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统用户表';
+
+-- 插入测试数据（普通用户+快递员）
+INSERT INTO sys_user (username, password, real_name, role, phone) VALUES
+-- 普通用户
+('user01', '123456', '张三', 'USER', '13800138000'),
+('user02', '123456', '李四', 'USER', '13900139000'),
+-- 快递员
+('courier01', '123456', '王五', 'COURIER', '13700137000'),
+('courier02', '123456', '赵六', 'COURIER', '13600136000');
+
